@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOIDGARDEN — Duel of the Star-Botanists</title>
+<meta name="description" content="A cosmic deckbuilder card duel: grow constellation-plants, read the Blight Warden's intent, ride the turning seasons.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="season-verdant">
+<canvas id="sky"></canvas>
+<div id="nebula"></div>
+
+<div id="app">
+  <!-- ======================= TOP BAR ======================= -->
+  <header id="topbar">
+    <div class="brand"><span class="brand-mark">✿</span> VOIDGARDEN <span class="brand-sub">Duel of the Star-Botanists</span></div>
+    <div id="season-banner" title="Seasons turn every 3 rounds and empower matching families">
+      <span id="season-icon">🌿</span>
+      <span id="season-name">VERDANT SEASON</span>
+      <span id="season-effect">Verdant cards +1 ATK / +2 effect</span>
+      <span id="season-dots"></span>
+    </div>
+    <div class="top-stats">
+      <span class="chip" id="turn-chip">ROUND 1</span>
+      <span class="chip" id="ladder-chip">RUNG I · THE BLIGHT WARDEN</span>
+      <span class="chip" id="score-chip">✿ 0 planted · ⚔ 0 dealt</span>
+      <button class="chip btn" id="mute-btn" title="Toggle sound (M)">🔊 SOUND</button>
+    </div>
+  </header>
+
+  <div id="stage">
+    <main id="board">
+      <!-- ======================= WARDEN ROW ======================= -->
+      <section class="side warden-side">
+        <div class="portrait warden-portrait" id="warden-portrait">
+          <div class="portrait-art" id="warden-art"></div>
+          <div class="portrait-name">THE BLIGHT WARDEN</div>
+          <div class="hp-row"><span class="hp-heart">♥</span><span class="hp-num" id="warden-hp">42</span><span class="hp-max" id="warden-hpmax">/ 42</span>
+            <span class="ward" id="warden-ward">🛡 0</span></div>
+          <div class="hp-bar"><div class="hp-fill warden-fill" id="warden-hpfill"></div></div>
+          <div class="status-row" id="warden-status"></div>
+        </div>
+
+        <div class="plots-wrap">
+          <div class="plots-label">☠ WARDEN'S BLIGHT-BEDS</div>
+          <div class="plots" id="warden-plots"></div>
+        </div>
+
+        <div class="opp-hand-wrap">
+          <div class="plots-label">WARDEN'S HAND</div>
+          <div id="opp-hand"></div>
+          <div id="intent" class="intent">
+            <div class="intent-head">👁 WARDEN INTENDS</div>
+            <div class="intent-body" id="intent-body">Strike for 7</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= DIVIDER ======================= -->
+      <div id="divider">
+        <div class="divider-line"></div>
+        <div id="banner-msg">Your move, Star-Botanist — plant, rite, root, thorn.</div>
+        <div class="divider-line"></div>
+      </div>
+
+      <!-- ======================= PLAYER ROW ======================= -->
+      <section class="side player-side">
+        <div class="portrait player-portrait" id="player-portrait">
+          <div class="portrait-art" id="player-art"></div>
+          <div class="portrait-name">YOU · STAR-BOTANIST</div>
+          <div class="hp-row"><span class="hp-heart">♥</span><span class="hp-num" id="player-hp">36</span><span class="hp-max" id="player-hpmax">/ 36</span>
+            <span class="ward" id="player-ward">🛡 0</span></div>
+          <div class="hp-bar"><div class="hp-fill player-fill" id="player-hpfill"></div></div>
+          <div class="status-row" id="player-status"></div>
+        </div>
+
+        <div class="plots-wrap">
+          <div class="plots-label">✿ YOUR GARDEN PLOTS <span class="plots-hint">(Blooms strike at end of your turn)</span></div>
+          <div class="plots" id="player-plots"></div>
+        </div>
+
+        <div class="energy-wrap">
+          <div class="plots-label">STARLIGHT</div>
+          <div id="energy-orbs"></div>
+          <div id="energy-num">3 / 3 ☀</div>
+          <button id="end-turn">END TURN ⏭<span class="key-hint">E / Space</span></button>
+          <div id="combo-meter" title="Play 3 cards of one family in a turn to trigger Pollination">
+            <div class="combo-head">🐝 POLLINATION</div>
+            <div id="combo-pips"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= HAND ======================= -->
+      <section id="hand-row">
+        <div class="pile" id="draw-pile" title="Draw pile">
+          <div class="pile-card draw-back">✿</div>
+          <div class="pile-label">DRAW<br><b id="draw-count">15</b></div>
+        </div>
+        <div id="hand"></div>
+        <div class="pile" id="discard-pile" title="Discard pile">
+          <div class="pile-card discard-back">🍂</div>
+          <div class="pile-label">DISCARD<br><b id="discard-count">0</b></div>
+        </div>
+      </section>
+      <div id="hand-hint">Click a card (or press 1–5) to play it · Blooms need a free plot · Roots stay forever · Thorns curse the Warden</div>
+    </main>
+
+    <!-- ======================= SIDEBAR ======================= -->
+    <aside id="sidebar">
+      <div class="side-box" id="relic-box">
+        <div class="side-head">🌳 ROOTS &amp; RELICS</div>
+        <div id="relics"><div class="empty-note">No roots planted yet.<br>Root cards grow here permanently.</div></div>
+      </div>
+      <div class="side-box" id="family-box">
+        <div class="side-head">🍃 THE FOUR FAMILIES</div>
+        <div class="family-legend">
+          <div><span class="fam-dot verdant"></span><b>Verdant</b> growth &amp; healing</div>
+          <div><span class="fam-dot solar"></span><b>Solar</b> fire &amp; starlight</div>
+          <div><span class="fam-dot umbral"></span><b>Umbral</b> spores &amp; wither</div>
+          <div><span class="fam-dot frost"></span><b>Frost</b> ward &amp; stun</div>
+        </div>
+        <div class="legend-note">In-season family: <b id="legend-season">Verdant +1 ATK, +2 effect</b></div>
+      </div>
+      <div class="side-box grow" id="log-box">
+        <div class="side-head">📜 CHRONICLE</div>
+        <div id="log"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ======================= OVERLAYS ======================= -->
+<div id="overlay" class="hidden">
+  <div id="overlay-card"></div>
+</div>
+<div id="floaters"></div>
+<div id="toast" class="hidden"></div>
+
+<script src="game.js"></script>
+</body>
+</html>
